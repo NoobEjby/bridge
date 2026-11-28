@@ -1,24 +1,41 @@
 # Bridge Pointregnskab
 
-Et komplet, selvstændigt værktøj til pointregnskab i bridge – pakket i én HTML-fil (`bridge-pointregnskab.html`).
+Et værktøj til pointregnskab i bridge – hostet som en statisk side (GitHub Pages).
+
+## Projektstruktur
+
+- `index.html` – appens HTML-skal (markup).
+- `styles.css` – al CSS.
+- `js/main.js` – indgangspunkt; samler modulerne og starter appen.
+- `js/ui.js` – rendering og event-håndtering.
+- `js/state.js` – tilstand (single source of truth) og domæneberegninger.
+- `js/storage.js` – lokal lagring (IndexedDB + localStorage).
+- `js/firebase.js` – valgfri Google-login og skysynkronisering.
+- `js/xlsx.js` – Excel-eksport (.xlsx) og JSON-sikkerhedskopi.
+- `js/utils.js` – små hjælpefunktioner.
 
 ## Funktioner
 
-- **Par & spillere** – opret, rediger og slet par.
-- **Spillesessioner** – runder med løbende totaler, tilføj/slet runder.
-- **Samlet overblik** – alle sessioner med live-opdaterede totaler.
-- **Excel-eksport** – ægte `.xlsx` (SpreadsheetML pakket i ZIP med CRC32), uden eksterne biblioteker.
-- **Automatisk lagring** – IndexedDB (med localStorage som fallback).
-- **Valgfri Google-login** – skysynkronisering via Firebase (Firestore).
-- **Sikkerhedskopi** – eksport/import af hele databasen som `.json`.
+- Par & spillere (opret, rediger, slet)
+- Spillesessioner med runder og automatiske totaler
+- Samlet overblik med live-opdatering
+- Eksport til ægte `.xlsx` (SpreadsheetML i ZIP, uden eksterne biblioteker)
+- Automatisk lokal lagring (IndexedDB) + valgfri Google-login/skysynkronisering (Firebase)
+- Sikkerhedskopi og gendannelse via `.json`
 
-## Brug
+## Kør lokalt
 
-Åbn `bridge-pointregnskab.html` direkte i en browser, eller host den på GitHub Pages.
+Appen bruger ES-moduler, så den skal køre over http(s). Start f.eks.:
+
+```
+python3 -m http.server
+```
+
+og åbn http://localhost:8000.
 
 ## GitHub Pages
 
-Aktivér Pages fra `main`-grenen (rodmappe). `index.html` videresender automatisk til appen, så siden kan åbnes på:
+Aktivér Pages fra `main`-grenen (rodmappe). Siden bliver tilgængelig på:
 
 ```
 https://<brugernavn>.github.io/bridge/
@@ -26,7 +43,7 @@ https://<brugernavn>.github.io/bridge/
 
 ## Google-login (valgfrit)
 
-For at aktivere skysynkronisering skal du udfylde `FIREBASE_CONFIG` i `bridge-pointregnskab.html` og i Firebase-konsollen:
+For at aktivere skysynkronisering skal du udfylde `FIREBASE_CONFIG` i `js/firebase.js` og i Firebase-konsollen:
 
 1. Aktivér **Authentication → Google**.
 2. Opret **Firestore Database**.

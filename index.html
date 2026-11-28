@@ -2,11 +2,62 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=bridge-pointregnskab.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge Pointregnskab</title>
-<script>location.replace('bridge-pointregnskab.html');</script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<p>Åbner <a href="bridge-pointregnskab.html">Bridge Pointregnskab</a>…</p>
+<div class="app">
+
+  <header class="app-header no-print">
+    <h1>Bridge Pointregnskab</h1>
+    <div class="header-actions">
+      <button data-action="google-login" id="google-login-btn" class="primary">Log ind med Google</button>
+      <button data-action="google-logout" id="google-logout-btn" class="hidden">Log ud</button>
+      <button data-action="export-backup" title="Download hele databasen som .json">Sikkerhedskopi (.json)</button>
+      <button data-action="import-backup" title="Indlæs en tidligere sikkerhedskopi">Importer backup</button>
+      <span id="login-status" class="login-status"></span>
+    </div>
+  </header>
+  <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+
+  <nav class="tabs no-print">
+    <button class="tab-btn active" data-action="tab-pairs">Par</button>
+    <button class="tab-btn" data-action="tab-session">Spillesession</button>
+    <button class="tab-btn" data-action="tab-overview">Samlet overblik</button>
+  </nav>
+
+  <section id="panel-pairs" class="tab-panel card">
+    <h2 class="print-title">Par og spillere</h2>
+    <div id="pairs-section"></div>
+  </section>
+
+  <section id="panel-session" class="tab-panel card hidden">
+    <h2 class="print-title">Spillesession</h2>
+    <div id="tab1-content"></div>
+  </section>
+
+  <section id="panel-overview" class="tab-panel card hidden">
+    <h2 class="print-title">Samlet overblik</h2>
+    <div id="tab2-content"></div>
+  </section>
+
+</div>
+
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions no-print">
+      <button data-action="modal-cancel">Annuller</button>
+      <button data-action="modal-save" class="primary">Gem</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
