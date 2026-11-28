@@ -1,0 +1,6 @@
+# Operativsystem-filer
+.DS_Store
+Thumbs.db
+
+# Sikkerhedskopier (.json) – undgå at committe brugerdata ved en fejl
+*.json
