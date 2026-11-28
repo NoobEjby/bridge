@@ -204,6 +204,55 @@ h2.print-title { font-size: 20px; margin: 0 0 12px; color: var(--accent-dark); }
 }
 .danger-inline:hover { background: none; color: #8d2f28; }
 
+/* Turneringer */
+.tournament-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #fbfcfd;
+}
+.tournament-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tournament-card-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.tournament-card-title input {
+  padding: 9px 10px;
+  font-size: 17px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-width: 220px;
+}
+.tournament-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tournament-section { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tournament-section > strong { color: var(--accent-dark); }
+.tournament-pair-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tournament-pair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--total-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 15px;
+}
+.chip-btn { font-size: 16px; line-height: 1; margin: 0; }
+.tournament-session-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+  flex-wrap: wrap;
+}
+.tournament-heading { margin: 18px 0 8px; color: var(--accent-dark); }
+.muted { color: var(--muted); }
+.pair-check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.pair-check input { width: auto; margin-top: 0; }
+.archived-note { color: var(--danger); font-size: 0.85em; font-weight: 400; }
+.archived-info { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
 .hidden { display: none !important; }
 
 @media (max-width: 640px) {

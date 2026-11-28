@@ -17,8 +17,10 @@ Et værktøj til pointregnskab i bridge – hostet som en statisk side (GitHub P
 ## Funktioner
 
 - Par & spillere (opret, rediger, slet)
+- Turneringer, der samler spillesessioner og par (f.eks. en hel sæson med 12 månedlige spillesessioner)
 - Spillesessioner med runder og automatiske totaler
-- Samlet overblik med live-opdatering
+- Slettede par bevares i de spillesessioner, de har deltaget i
+- Samlet overblik med live-opdatering (pr. turnering)
 - Eksport til ægte `.xlsx` (SpreadsheetML i ZIP, uden eksterne biblioteker)
 - Automatisk lokal lagring (IndexedDB) + valgfri Google-login/skysynkronisering (Firebase)
 - Sikkerhedskopi og gendannelse via `.json`

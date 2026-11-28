@@ -1,5 +1,8 @@
 // Fil-eksport: ægte .xlsx (SpreadsheetML i ZIP) samt JSON-sikkerhedskopi.
-import { state, selectedSession, sessionTotals, grandTotals, sortedSessions } from './state.js';
+import {
+  state, selectedSession, selectedTournament, sessionTotals, sortedSessions, pairById, sessionPairIds,
+  sessionsInTournament, tournamentColumnIds, sessionTotalsForColumns, totalsForSessions
+} from './state.js';
 import { displayPair, fmtDate, todayISO } from './utils.js';
 
 const CRC_TABLE = (function () {
@@ -268,69 +271,97 @@ function generateMultiSheetXlsx(sheets, filename) {
   downloadBlob(blob, filename);
 }
 
+function pairLabel(id, i) {
+  const pair = pairById(id);
+  const name = pair ? displayPair(pair) + (pair.archived ? ' (slettet)' : '') : 'Ukendt par';
+  return 'Par ' + (i + 1) + ': ' + name;
+}
+
 function sessionExportRows(s) {
-  const title = (s.title && s.title.trim()) ? s.title.trim() : 'Spillesession';
+  const ids = sessionPairIds(s);
+  const nPairs = ids.length;
+  const rounds = s.rounds || [];
+
   const rows = [];
-  rows.push([{ t: 's', v: title + ' (' + fmtDate(s.date || todayISO()) + ')' }]);
-  rows.push([{ t: 's', v: 'Par' }].concat(state.pairs.map(function (p, i) {
-    return { t: 's', v: 'Par ' + (i + 1) + ': ' + displayPair(p) };
-  })));
-  (s.rounds || []).forEach(function (round) {
-    rows.push([{ t: 's', v: 'Runde ' + (rows.length - 1) }].concat(round.map(function (v) {
-      return { t: 'n', v: v == null ? 0 : v };
-    })));
+
+  // Række 1: header
+  const header = [{ t: 's', v: 'Runde' }];
+  ids.forEach(function (id, i) { header.push({ t: 's', v: pairLabel(id, i) }); });
+  header.push({ t: 's', v: 'Gennemsnit' });
+  rows.push(header);
+
+  // Runder: række 2..(n+1)
+  rounds.forEach(function (round, r) {
+    const row = [{ t: 's', v: 'Runde ' + (r + 1) }];
+    let sum = 0;
+    ids.forEach(function (_, p) {
+      const v = round[p] == null ? 0 : round[p];
+      sum += v;
+      row.push({ t: 'n', v: v });
+    });
+    row.push({ t: 'n', v: nPairs > 0 ? sum / nPairs : 0 });
+    rows.push(row);
   });
+
+  // Tom række, så totalen lander to rækker under runderne
+  rows.push([]);
+
+  // Total række
   const totals = sessionTotals(s);
-  const n = (s.rounds || []).length;
-  const firstDataRow = 3;
-  rows.push([{ t: 's', v: 'Total' }].concat(totals.map(function (tot, p) {
-    const col = colLetter(p + 1);
-    if (n > 0) return { f: 'SUM(' + col + firstDataRow + ':' + col + (firstDataRow + n - 1) + ')', v: tot };
-    return { t: 'n', v: tot };
-  })));
+  const totalRow = [{ t: 's', v: 'Total' }];
+  let totalSum = 0;
+  ids.forEach(function (_, p) {
+    totalSum += totals[p];
+    totalRow.push({ t: 'n', v: totals[p] });
+  });
+  totalRow.push({ t: 'n', v: nPairs > 0 ? totalSum / nPairs : 0 });
+  rows.push(totalRow);
+
   return rows;
 }
 
-function overviewExportRows() {
-  const sessions = sortedSessions();
+function tournamentRows(t, ids) {
+  const sessions = sortedSessions(sessionsInTournament(t.id));
   const rows = [];
-  rows.push([{ t: 's', v: 'Samlet overblik over spillesessioner' }]);
-  rows.push([{ t: 's', v: 'Spillesession' }].concat(state.pairs.map(function (p, i) {
-    return { t: 's', v: 'Par ' + (i + 1) + ': ' + displayPair(p) };
+  rows.push([{ t: 's', v: 'Turnering: ' + (t.name || 'Unavngiven turnering') }]);
+  rows.push([{ t: 's', v: 'Spillesession' }].concat(ids.map(function (id, i) {
+    return { t: 's', v: pairLabel(id, i) };
   })));
   sessions.forEach(function (s) {
-    const st = sessionTotals(s);
+    const st = sessionTotalsForColumns(s, ids);
     rows.push([{ t: 's', v: fmtDate(s.date) + (s.title ? ' – ' + s.title : '') }].concat(
-      state.pairs.map(function (_, p) { return { t: 'n', v: st[p] }; })
+      ids.map(function (_, p) { return { t: 'n', v: st[p] }; })
     ));
   });
-  const m = sessions.length;
-  const firstDataRow = 3;
-  rows.push([{ t: 's', v: 'Samlet total' }].concat(state.pairs.map(function (_, p) {
-    const col = colLetter(p + 1);
-    const val = grandTotals()[p];
-    if (m > 0) return { f: 'SUM(' + col + firstDataRow + ':' + col + (firstDataRow + m - 1) + ')', v: val };
-    return { t: 'n', v: val };
+  const totals = totalsForSessions(sessions, ids);
+  rows.push([{ t: 's', v: 'Samlet total' }].concat(ids.map(function (_, p) {
+    return { t: 'n', v: totals[p] };
   })));
   return rows;
 }
 
 export function exportSessionXlsx() {
-  if (!state.pairs.length) { alert('Der er ingen par at eksportere.'); return; }
   const s = selectedSession();
   if (!s) { alert('Opret eller vælg en spillesession først.'); return; }
+  if (!sessionPairIds(s).length) { alert('Spillesessionen har ingen par.'); return; }
   generateXlsx('Spillesession', sessionExportRows(s));
 }
 
 export function exportOverviewXlsx() {
-  if (!state.pairs.length) { alert('Der er ingen par at eksportere.'); return; }
-  generateXlsx('Oversigt', overviewExportRows());
+  const t = selectedTournament();
+  if (!t) { alert('Vælg en turnering under fanen “Turneringer” først.'); return; }
+  const ids = tournamentColumnIds(t);
+  if (!ids.length) { alert('Turneringen har ingen par at eksportere.'); return; }
+  generateXlsx('Oversigt', tournamentRows(t, ids));
 }
 
-export function exportAllXlsx() {
-  if (!state.pairs.length) { alert('Der er ingen par at eksportere.'); return; }
-  const sessions = sortedSessions();
-  const sheets = [{ name: 'Oversigt', rows: overviewExportRows() }];
+export function exportTournamentXlsx() {
+  const t = selectedTournament();
+  if (!t) { alert('Vælg en turnering under fanen “Turneringer” først.'); return; }
+  const ids = tournamentColumnIds(t);
+  if (!ids.length) { alert('Turneringen har ingen par at eksportere.'); return; }
+  const sessions = sortedSessions(sessionsInTournament(t.id));
+  const sheets = [{ name: 'Oversigt', rows: tournamentRows(t, ids) }];
   const used = { 'oversigt': true };
   sessions.forEach(function (s) {
     const baseName = sanitizeSheetName((s.title && s.title.trim()) ? s.title.trim() : ('Session ' + fmtDate(s.date)));
@@ -343,7 +374,7 @@ export function exportAllXlsx() {
     used[String(name).toLowerCase()] = true;
     sheets.push({ name: name, rows: sessionExportRows(s) });
   });
-  generateMultiSheetXlsx(sheets, 'bridge-pointregnskab-' + todayISO() + '.xlsx');
+  generateMultiSheetXlsx(sheets, sanitizeFilename('turnering-' + (t.name || 'turnering')) + '-' + todayISO() + '.xlsx');
 }
 
 export function exportBackup() {
